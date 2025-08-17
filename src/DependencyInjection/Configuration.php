@@ -61,7 +61,23 @@ final class Configuration implements ConfigurationInterface
                                                 ->scalarPrototype()->end()
                                                 ->info('A list of topics to allow subscribing to when using the given factory to generate the JWT.')
                                             ->end()
-                                            ->scalarNode('secret')->info('The JWT Secret to use.')->example('!ChangeMe!')->end()
+                                            ->arrayNode('secret')
+                                                ->beforeNormalization()
+                                                    ->ifString()
+                                                    ->then(static function (string $token): array {
+                                                        return [
+                                                            'publisher' => $token,
+                                                            'subscriber' => $token,
+                                                        ];
+                                                    })
+                                                ->end()
+                                                ->info('The JWT Secret to use.')
+                                                ->example('!ChangeMe!')
+                                                ->children()
+                                                    ->scalarNode('publisher')->info('')->end()
+                                                    ->scalarNode('subscriber')->info('')->end()
+                                                ->end()
+                                            ->end()
                                             ->scalarNode('passphrase')->info('The JWT secret passphrase.')->defaultValue('')->end()
                                             ->scalarNode('algorithm')->info('The algorithm to use to sign the JWT')->defaultValue('hmac.sha256')->end()
                                         ->end()

@@ -90,6 +90,17 @@ class MercureExtensionTest extends TestCase
                             'subscribe' => 'https://example.com/book/1.jsonld',
                         ],
                     ],
+                    'managed3' => [
+                        'url' => 'https://demo.mercure.rocks/managed',
+                        'jwt' => [
+                            'secret' => [
+                                'subscriber' => '!ChangeMeSubscriber!',
+                                'publisher' => '!ChangeMePublisher!',
+                            ],
+                            'publish' => ['*'],
+                            'subscribe' => 'https://example.com/book/1.jsonld',
+                        ],
+                    ],
                 ],
             ],
         ];
@@ -144,6 +155,30 @@ class MercureExtensionTest extends TestCase
 
         $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenProviderInterface $managed2TokenProvider', $container->getAliases());
         $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenFactoryInterface $managed2TokenFactory', $container->getAliases());
+
+        $this->assertTrue($container->hasDefinition('mercure.hub.managed3')); // Hub instance
+        $this->assertTrue($container->hasDefinition('mercure.hub.managed3.publisher')); // Publisher
+        $this->assertTrue($container->hasDefinition('mercure.hub.managed3.jwt.provider'));
+        $this->assertTrue($container->hasDefinition('mercure.hub.managed3.jwt.factory'));
+        $this->assertArrayHasKey('mercure.publisher', $container->getDefinition('mercure.hub.managed3.publisher')->getTags());
+        $this->assertSame($config['mercure']['hubs']['managed3']['url'], $container->getDefinition('mercure.hub.managed3')->getArgument(0));
+        $this->assertSame($config['mercure']['hubs']['managed3']['jwt']['secret']['subscriber'], $container->getDefinition('mercure.hub.managed3.jwt.factory')->getArgument(0));
+        $this->assertSame($config['mercure']['hubs']['managed3']['jwt']['secret']['publisher'], $container->getDefinition('mercure.hub.managed3.jwt.factory')->getArgument(0));
+        $this->assertSame([$config['mercure']['hubs']['managed3']['jwt']['subscribe']], $container->getDefinition('mercure.hub.managed3.jwt.provider')->getArgument(1));
+        $this->assertSame($config['mercure']['hubs']['managed3']['jwt']['publish'], $container->getDefinition('mercure.hub.managed3.jwt.provider')->getArgument(2));
+
+        $this->assertArrayHasKey('Symfony\Component\Mercure\HubInterface $managed3', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\PublisherInterface $managed3', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenProviderInterface $managed3', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenFactoryInterface $managed3', $container->getAliases());
+
+        $this->assertArrayHasKey('Symfony\Component\Mercure\HubInterface $managed3Hub', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\PublisherInterface $managed3Publisher', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenProviderInterface $managed3Provider', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenFactoryInterface $managed3Factory', $container->getAliases());
+
+        $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenProviderInterface $managed3TokenProvider', $container->getAliases());
+        $this->assertArrayHasKey('Symfony\Component\Mercure\Jwt\TokenFactoryInterface $managed3TokenFactory', $container->getAliases());
 
         $this->assertTrue($container->hasDefinition('mercure.hub.demo')); // Hub instance
         $this->assertTrue($container->hasDefinition('mercure.hub.demo.publisher')); // Publisher
